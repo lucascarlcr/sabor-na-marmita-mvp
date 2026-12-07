@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sabor Na Marmita — Gestão Ágil de Pedidos e Insumos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 12px; line-height: 1.45; }
+    .container { max-width: 540px; margin: 0 auto; }
+    header, .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    label { display: block; font-weight: 700; margin: 10px 0 4px; }
+    input, select, button, a.btn { min-height: 44px; min-width: 44px; font-size: 1rem; border-radius: 8px; box-sizing: border-box; }
+    input, select { width: 100%; padding: 10px; border: 1px solid #64748b; }
+    button, a.btn { display: inline-flex; align-items: center; justify-content: center; padding: 10px 14px; font-weight: 700; border: none; cursor: pointer; text-decoration: none; }
+    button:focus, a:focus, input:focus, select:focus { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+    .btn-primary { background: #1d4ed8; color: #fff; width: 100%; margin-top: 12px; }
+    .btn-success { background: #15803d; color: #fff; width: 100%; margin-top: 12px; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border: 1px solid #dc2626; }
+    .alerta { background: #fef3c7; border: 2px solid #b45309; color: #78350f; padding: 12px; border-radius: 8px; font-weight: 700; }
+    .ok { background: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 6px; font-weight: 700; }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="nav">
+        <strong>Sabor Na Marmita</strong>
+        {% if session.get('usuario_id') %}
+        <nav aria-label="Navegação principal" style="display:flex; gap:8px;">
+          <a class="btn" style="background:#e2e8f0;color:#0f172a;" href="{{ url_for('pedidos') }}">Fila</a>
+          <a class="btn" style="background:#e2e8f0;color:#0f172a;" href="{{ url_for('insumos') }}">Insumos</a>
+          <form method="post" action="{{ url_for('logout') }}" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn-danger">Sair</button>
+          </form>
+        </nav>
+        {% endif %}
+      </div>
+    </header>
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in msgs %}
+        <div role="alert" class="card" style="border-color:#1d4ed8;"><strong>Aviso:</strong> {{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+    <footer style="font-size:0.85rem;color:#334155;text-align:center;">Vila Isabel, RJ • ODS 8 — Meta 8.3 • MVP v1.0.0</footer>
+  </div>
+</body>
+</html>
