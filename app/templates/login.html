@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="titulo-acesso">
+  <h1 id="titulo-acesso" style="font-size:1.25rem;">Acesso ao Turno</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="username">Usuário</label>
+    <input id="username" name="username" required autocomplete="username">
+    <label for="password">Senha</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="submit" class="btn-primary">ENTRAR NO SISTEMA</button>
+  </form>
+</section>
+{% endblock %}
