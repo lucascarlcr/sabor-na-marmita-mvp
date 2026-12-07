@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="titulo-cons">
+  <h1 id="titulo-cons" style="font-size:1.2rem;">Consolidado Diário — Hoje</h1>
+  {% for item, qtd in consolidado.items() %}
+    <p><strong>{{ item }}:</strong> {{ qtd }}</p>
+  {% endfor %}
+  <p><strong>Total de marmitas ativas: {{ total_marmitas }}</strong></p>
+</section>
+<section class="card" aria-labelledby="titulo-ins">
+  <h2 id="titulo-ins" style="font-size:1.15rem;">Estoque Mínimo de Insumos</h2>
+  {% if alertas > 0 %}
+    <div role="alert" class="alerta">⚠ ALERTA DE REPOSIÇÃO: {{ alertas }} insumo(s) abaixo do mínimo</div>
+  {% endif %}
+  {% for ins in insumos %}
+    <div style="border-top:1px solid #cbd5e1;padding-top:10px;margin-top:10px;">
+      <strong>{{ ins.nome }}</strong>
+      {% if ins.em_alerta %}
+        <span class="alerta" style="padding:2px 6px;display:inline-block;">⚠ Alerta: Repor</span>
+      {% else %}
+        <span class="ok">✓ OK</span>
+      {% endif %}
+      <p>Saldo atual: {{ ins.saldo_atual }} {{ ins.unidade }} • Mínimo: {{ ins.estoque_minimo }} {{ ins.unidade }}</p>
+      <form method="post" action="{{ url_for('atualizar_saldo', insumo_id=ins.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="saldo-{{ ins.id }}">Novo saldo ({{ ins.nome }})</label>
+        <input id="saldo-{{ ins.id }}" name="novo_saldo" type="number" min="0" value="{{ ins.saldo_atual }}" required>
+        <button type="submit" class="btn-primary">ATUALIZAR SALDO</button>
+      </form>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}
