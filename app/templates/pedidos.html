@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card" aria-labelledby="titulo-pedido">
+  <h1 id="titulo-pedido" style="font-size:1.2rem;">+ Novo Pedido Direto</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="cliente">Cliente</label>
+    <input id="cliente" name="cliente" required>
+    <label for="canal">Canal</label>
+    <select id="canal" name="canal"><option>WhatsApp</option><option>Balcão</option></select>
+    <label for="pagamento">Pagamento</label>
+    <select id="pagamento" name="pagamento"><option>Pix</option><option>Dinheiro</option><option>Cartão</option></select>
+    <label for="descricao">Item da Marmita</label>
+    <select id="descricao" name="descricao">
+      <option>Frango assado + arroz/feijão</option>
+      <option>Carne de panela</option>
+      <option>Peixe grelhado</option>
+    </select>
+    <label for="tamanho">Tamanho</label>
+    <select id="tamanho" name="tamanho"><option>P</option><option selected>M</option><option>G</option></select>
+    <label for="quantidade">Quantidade</label>
+    <input id="quantidade" name="quantidade" type="number" min="1" value="1" required>
+    <small>Quantidade deve ser um número inteiro maior que zero.</small>
+    <label for="observacao">Observação</label>
+    <input id="observacao" name="observacao">
+    <button type="submit" class="btn-success">SALVAR PEDIDO</button>
+  </form>
+</section>
+<section class="card" aria-labelledby="titulo-fila">
+  <h2 id="titulo-fila" style="font-size:1.15rem;">Fila de Preparo ({{ pedidos|length }} ativos)</h2>
+  {% for p in pedidos %}
+  <article style="border-top:1px solid #cbd5e1;padding-top:10px;margin-top:10px;">
+    <strong>#{{ p.id }} — {{ p.cliente }} ({{ p.canal }} • {{ p.pagamento }})</strong>
+    <p>[Status: {{ p.status }} • {{ p.atualizado_em.strftime('%H:%M') }}]</p>
+    {% for it in p.itens %}
+      <p>{{ it.quantidade }}x {{ it.descricao }} ({{ it.tamanho }}) {% if it.observacao %}— Obs: {{ it.observacao }}{% endif %}</p>
+    {% endfor %}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <form method="post" action="{{ url_for('avancar_status', pedido_id=p.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" style="background:#1d4ed8;color:#fff;">AVANÇAR STATUS</button>
+      </form>
+      <form method="post" action="{{ url_for('cancelar_pedido', pedido_id=p.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn-danger">CANCELAR</button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
